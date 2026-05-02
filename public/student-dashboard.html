@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学员后台 - 蛋糕培训管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 22px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .welcome-text h2 {
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+        .welcome-text p {
+            color: #636e72;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        .status-waiting { background: #fff3cd; color: #856404; }
+        .status-selected { background: #cce5ff; color: #004085; }
+        .status-training { background: #d4edda; color: #155724; }
+        .status-graduated { background: #e2e3e5; color: #383d41; }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .tab-btn:hover {
+            border-color: #6c5ce7;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border-color: transparent;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .section-title {
+            font-size: 18px;
+            color: #2d3436;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        .trainers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .trainer-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .trainer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .trainer-header {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            padding: 20px;
+            text-align: center;
+        }
+        .trainer-avatar {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        .trainer-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+        .trainer-level {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .level-无等级 { background: #eee; color: #636e72; }
+        .level-白银 { background: linear-gradient(135deg, #bdc3c7, #95a5a6); color: white; }
+        .level-黄金 { background: linear-gradient(135deg, #f1c40f, #f39c12); color: white; }
+        .level-铂金 { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
+        .trainer-body {
+            padding: 20px;
+        }
+        .trainer-info {
+            margin-bottom: 15px;
+        }
+        .trainer-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .trainer-info-item:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #636e72;
+        }
+        .info-value {
+            color: #2d3436;
+            font-weight: 500;
+        }
+        .trainer-works {
+            margin-top: 15px;
+        }
+        .works-title {
+            font-weight: 500;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+        .works-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .work-item {
+            width: 60px;
+            height: 60px;
+            background: #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            overflow: hidden;
+        }
+        .work-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .trainer-footer {
+            padding: 15px 20px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+        .btn-select {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-select:hover {
+            transform: translateY(-2px);
+        }
+        .btn-select:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .my-trainer-card {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: 15px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .my-trainer-card h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .my-trainer-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .my-trainer-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .my-trainer-info-item .label {
+            opacity: 0.8;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        .my-trainer-info-item .value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-pay {
+            padding: 12px 30px;
+            background: #fdcb6e;
+            color: #2d3436;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-pay:hover {
+            transform: translateY(-2px);
+        }
+        .btn-pay:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .certificates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .certificate-card {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        .certificate-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .certificate-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+        .certificate-detail {
+            color: #636e72;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .certificate-date {
+            color: #e17055;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #636e72;
+        }
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .message.error {
+            background: #ffcccc;
+            color: #d63031;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            color: #2d3436;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #636e72;
+        }
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        .modal-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .modal-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .modal-info-item .label {
+            color: #636e72;
+        }
+        .modal-info-item .value {
+            color: #2d3436;
+            font-weight: 600;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>蛋糕培训管理系统</h1>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="user-avatar">👨‍🎓</div>
+                <div>
+                    <div style="font-weight: 500;" id="display-name">学员</div>
+                    <div style="font-size: 12px; opacity: 0.8;">学员</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">退出登录</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="welcome-card">
+            <div class="welcome-text">
+                <h2>欢迎回来，<span id="welcome-name">学员</span>！</h2>
+                <p>当前状态：<span id="current-status" class="status-badge status-waiting">待选择培训师</span></p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="trainers">选择培训师</button>
+            <button class="tab-btn" data-tab="my-training">我的培训</button>
+            <button class="tab-btn" data-tab="certificates">我的证书</button>
+        </div>
+
+        <div id="tab-trainers" class="tab-content active">
+            <h3 class="section-title">可用培训师列表</h3>
+            <div id="trainers-message" class="message"></div>
+            <div class="trainers-grid" id="trainers-container">
+            </div>
+        </div>
+
+        <div id="tab-my-training" class="tab-content">
+            <h3 class="section-title">我的培训信息</h3>
+            <div id="my-training-message" class="message"></div>
+            <div id="my-training-content">
+                <div class="empty-state">
+                    <div class="icon">📚</div>
+                    <p>您还没有选择培训师</p>
+                    <p style="margin-top: 10px; font-size: 14px;">请先在"选择培训师"页面选择心仪的培训师</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-certificates" class="tab-content">
+            <h3 class="section-title">我的证书</h3>
+            <div class="certificates-grid" id="certificates-container">
+                <div class="empty-state">
+                    <div class="icon">📜</div>
+                    <p>暂无证书</p>
+                    <p style="margin-top: 10px; font-size: 14px;">完成培训后，培训师将为您发放结业证书</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="select-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>确认选择培训师</h3>
+                <button class="modal-close" onclick="closeSelectModal()">&times;</button>
+            </div>
+            <div id="select-modal-message" class="message"></div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; color: #2d3436;">您确定要选择以下培训师吗？</p>
+                <div class="modal-info">
+                    <div class="modal-info-item">
+                        <span class="label">培训师姓名</span>
+                        <span class="value" id="modal-trainer-name">-</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="label">等级</span>
+                        <span class="value" id="modal-trainer-level">-</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="label">学费</span>
+                        <span class="value" id="modal-trainer-tuition">-</span>
+                    </div>
+                </div>
+                <p style="font-size: 13px; color: #636e72;">选择后请及时缴费开始培训</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeSelectModal()">取消</button>
+                <button class="btn-primary" onclick="confirmSelect()">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pay-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>确认缴费</h3>
+                <button class="modal-close" onclick="closePayModal()">&times;</button>
+            </div>
+            <div id="pay-modal-message" class="message"></div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="modal-info-item">
+                        <span class="label">培训师</span>
+                        <span class="value" id="pay-trainer-name">-</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="label">应缴金额</span>
+                        <span class="value" id="pay-amount">-</span>
+                    </div>
+                </div>
+                <p style="font-size: 13px; color: #636e72; margin-top: 15px;">缴费后将立即开始培训</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closePayModal()">取消</button>
+                <button class="btn-primary" onclick="confirmPay()">确认缴费</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let currentUser = null;
+        let studentProfile = null;
+        let selectedTrainerId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            initTabs();
+        });
+
+        function checkAuth() {
+            const userStr = localStorage.getItem('currentUser');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = JSON.parse(userStr);
+            if (currentUser.role !== 'student') {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadStudentProfile();
+        }
+
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    const tab = this.dataset.tab;
+                    document.getElementById('tab-' + tab).classList.add('active');
+                    
+                    if (tab === 'trainers') {
+                        loadTrainers();
+                    } else if (tab === 'my-training') {
+                        renderMyTraining();
+                    } else if (tab === 'certificates') {
+                        renderCertificates();
+                    }
+                });
+            });
+        }
+
+        async function loadStudentProfile() {
+            try {
+                const response = await fetch(API_BASE + '/api/students/' + currentUser.id);
+                const data = await response.json();
+                
+                if (data.success) {
+                    studentProfile = data.student;
+                    updateUI();
+                    loadTrainers();
+                } else {
+                    showMessage('trainers-message', data.message || '加载失败', 'error');
+                }
+            } catch (error) {
+                showMessage('trainers-message', '网络错误', 'error');
+                console.error(error);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('display-name').textContent = currentUser.name;
+            document.getElementById('welcome-name').textContent = currentUser.name;
+            
+            const statusEl = document.getElementById('current-status');
+            statusEl.textContent = getStatusText(studentProfile.status);
+            statusEl.className = 'status-badge status-' + studentProfile.status;
+        }
+
+        async function loadTrainers() {
+            try {
+                const response = await fetch(API_BASE + '/api/trainers');
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderTrainers(data.trainers);
+                } else {
+                    document.getElementById('trainers-container').innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <div class="icon">👨‍🍳</div>
+                            <p>${data.message || '暂无可用培训师'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('trainers-container').innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="icon">⚠️</div>
+                        <p>网络错误，请稍后重试</p>
+                    </div>
+                `;
+                console.error(error);
+            }
+        }
+
+        function renderTrainers(trainers) {
+            const container = document.getElementById('trainers-container');
+            
+            if (trainers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="icon">👨‍🍳</div>
+                        <p>暂无可用培训师</p>
+                        <p style="margin-top: 10px; font-size: 14px;">请稍后再来查看</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const hasSelected = studentProfile.trainerId !== null;
+            
+            let html = '';
+            trainers.forEach(trainer => {
+                const worksHtml = renderWorks(trainer.works || []);
+                const canSelect = !hasSelected;
+                const studentCount = trainer.currentStudents ? trainer.currentStudents.length : 0;
+                
+                html += `
+                    <div class="trainer-card">
+                        <div class="trainer-header">
+                            <div class="trainer-avatar">👨‍🍳</div>
+                            <div class="trainer-name">${trainer.name}</div>
+                            <div class="trainer-level level-${trainer.level || '无等级'}">${trainer.level || '无等级'}</div>
+                        </div>
+                        <div class="trainer-body">
+                            <div class="trainer-info">
+                                <div class="trainer-info-item">
+                                    <span class="info-label">烘焙从业时间</span>
+                                    <span class="info-value">${trainer.bakingTime || '-'}</span>
+                                </div>
+                                <div class="trainer-info-item">
+                                    <span class="info-label">当前学生</span>
+                                    <span class="info-value">${studentCount}/3</span>
+                                </div>
+                                <div class="trainer-info-item">
+                                    <span class="info-label">累计学生</span>
+                                    <span class="info-value">${trainer.totalStudentsEver || 0}人</span>
+                                </div>
+                                <div class="trainer-info-item">
+                                    <span class="info-label">学费</span>
+                                    <span class="info-value" style="color: #e17055;">¥${trainer.tuition || 0}/期</span>
+                                </div>
+                            </div>
+                            ${worksHtml}
+                        </div>
+                        <div class="trainer-footer">
+                            <button class="btn-select" 
+                                ${!canSelect ? 'disabled' : ''} 
+                                onclick="openSelectModal('${trainer.id}', '${trainer.name}', '${trainer.level || '无等级'}', '${trainer.tuition || 0}')">
+                                ${hasSelected ? '您已选择培训师' : (studentCount >= 3 ? '已满员' : '选择该培训师')}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function renderWorks(works) {
+            if (works.length === 0) return '';
+            
+            let html = `
+                <div class="trainer-works">
+                    <div class="works-title">作品展示</div>
+                    <div class="works-list">
+            `;
+            
+            works.slice(0, 4).forEach(work => {
+                if (work.image) {
+                    html += `
+                        <div class="work-item">
+                            <img src="${work.image}" alt="${work.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='🎂';">
+                        </div>
+                    `;
+                } else {
+                    html += `<div class="work-item">🎂</div>`;
+                }
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function renderMyTraining() {
+            const container = document.getElementById('my-training-content');
+            
+            if (!studentProfile.trainerId) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📚</div>
+                        <p>您还没有选择培训师</p>
+                        <p style="margin-top: 10px; font-size: 14px;">请先在"选择培训师"页面选择心仪的培训师</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            fetch(API_BASE + '/api/trainers/' + studentProfile.trainerId)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const trainer = data.trainer;
+                        const paidText = studentProfile.paid ? '已缴费' : '未缴费';
+                        
+                        container.innerHTML = `
+                            <div class="my-trainer-card">
+                                <h3>我的培训师</h3>
+                                <div class="my-trainer-info">
+                                    <div class="my-trainer-info-item">
+                                        <span class="label">姓名</span>
+                                        <span class="value">${trainer.name}</span>
+                                    </div>
+                                    <div class="my-trainer-info-item">
+                                        <span class="label">等级</span>
+                                        <span class="value">${trainer.level || '无等级'}</span>
+                                    </div>
+                                    <div class="my-trainer-info-item">
+                                        <span class="label">烘焙从业时间</span>
+                                        <span class="value">${trainer.bakingTime || '-'}</span>
+                                    </div>
+                                    <div class="my-trainer-info-item">
+                                        <span class="label">学费</span>
+                                        <span class="value">¥${trainer.tuition || 0}/期</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: white; border-radius: 15px; padding: 25px; margin-top: 20px;">
+                                <h4 style="margin-bottom: 15px; color: #2d3436;">培训状态</h4>
+                                <div class="trainer-info">
+                                    <div class="trainer-info-item">
+                                        <span class="info-label">当前状态</span>
+                                        <span class="info-value"><span class="status-badge status-${studentProfile.status}">${getStatusText(studentProfile.status)}</span></span>
+                                    </div>
+                                    <div class="trainer-info-item">
+                                        <span class="info-label">缴费状态</span>
+                                        <span class="info-value">${paidText}</span>
+                                    </div>
+                                </div>
+                                
+                                ${!studentProfile.paid && studentProfile.trainerId ? `
+                                    <div class="action-buttons">
+                                        <button class="btn-pay" onclick="openPayModal('${trainer.name}', '${trainer.tuition || 0}')">立即缴费 (¥${trainer.tuition || 0})</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                })
+                .catch(err => {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">⚠️</div>
+                            <p>加载失败，请稍后重试</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function renderCertificates() {
+            const container = document.getElementById('certificates-container');
+            const certificates = studentProfile.certificates || [];
+            
+            if (certificates.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="icon">📜</div>
+                        <p>暂无证书</p>
+                        <p style="margin-top: 10px; font-size: 14px;">完成培训后，培训师将为您发放结业证书</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            certificates.forEach(cert => {
+                html += `
+                    <div class="certificate-card">
+                        <div class="certificate-icon">🏆</div>
+                        <div class="certificate-name">${cert.certificateName}</div>
+                        <div class="certificate-detail">培训师：${cert.trainerName}</div>
+                        <div class="certificate-detail">学员：${cert.studentName}</div>
+                        <div class="certificate-date">颁发日期：${cert.issueDate}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function getStatusText(status) {
+            const map = {
+                'waiting': '待选择培训师',
+                'selected': '已选择培训师，待缴费',
+                'training': '培训中',
+                'graduated': '已毕业'
+            };
+            return map[status] || status;
+        }
+
+        function openSelectModal(trainerId, name, level, tuition) {
+            selectedTrainerId = trainerId;
+            document.getElementById('modal-trainer-name').textContent = name;
+            document.getElementById('modal-trainer-level').textContent = level;
+            document.getElementById('modal-trainer-tuition').textContent = '¥' + tuition + '/期';
+            document.getElementById('select-modal-message').style.display = 'none';
+            document.getElementById('select-modal').classList.add('active');
+        }
+
+        function closeSelectModal() {
+            document.getElementById('select-modal').classList.remove('active');
+            selectedTrainerId = null;
+        }
+
+        async function confirmSelect() {
+            try {
+                const response = await fetch(API_BASE + '/api/students/' + currentUser.id + '/select-trainer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ trainerId: selectedTrainerId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    studentProfile.trainerId = selectedTrainerId;
+                    studentProfile.status = 'selected';
+                    updateUI();
+                    closeSelectModal();
+                    showMessage('trainers-message', '选择成功！请进行缴费开始培训', 'success');
+                    loadTrainers();
+                } else {
+                    showMessage('select-modal-message', data.message || '选择失败', 'error');
+                }
+            } catch (error) {
+                showMessage('select-modal-message', '网络错误', 'error');
+                console.error(error);
+            }
+        }
+
+        function openPayModal(trainerName, amount) {
+            document.getElementById('pay-trainer-name').textContent = trainerName;
+            document.getElementById('pay-amount').textContent = '¥' + amount;
+            document.getElementById('pay-modal-message').style.display = 'none';
+            document.getElementById('pay-modal').classList.add('active');
+        }
+
+        function closePayModal() {
+            document.getElementById('pay-modal').classList.remove('active');
+        }
+
+        async function confirmPay() {
+            try {
+                const response = await fetch(API_BASE + '/api/students/' + currentUser.id + '/pay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    studentProfile.paid = true;
+                    studentProfile.status = 'training';
+                    updateUI();
+                    closePayModal();
+                    showMessage('my-training-message', '缴费成功，培训已开始！', 'success');
+                    renderMyTraining();
+                } else {
+                    showMessage('pay-modal-message', data.message || '缴费失败', 'error');
+                }
+            } catch (error) {
+                showMessage('pay-modal-message', '网络错误', 'error');
+                console.error(error);
+            }
+        }
+
+        function showMessage(elementId, text, type) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'message ' + type;
+            el.style.display = 'block';
+            
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('userProfile');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
