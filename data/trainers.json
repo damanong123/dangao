@@ -1,0 +1,21 @@
+[
+  {
+    "id": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+    "userId": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+    "name": "a",
+    "level": "白银",
+    "studentCount": 0,
+    "totalStudentsEver": 1,
+    "bakingTime": "5",
+    "tuition": 2000,
+    "works": [
+      {
+        "name": "a",
+        "image": "a"
+      }
+    ],
+    "currentStudents": [],
+    "isVisible": true,
+    "createdAt": "2026-05-02T15:44:42.135Z"
+  }
+]
