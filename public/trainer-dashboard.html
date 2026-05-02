@@ -608,12 +608,24 @@
             document.getElementById('stat-total').textContent = totalStudents;
             document.getElementById('stat-level').textContent = level;
             
-            let nextLevel = '已达最高';
-            if (level === '无等级') nextLevel = 1;
-            else if (level === '白银') nextLevel = 2;
-            else if (level === '黄金') nextLevel = 3;
+            let nextLevelText = '已达最高';
+            let needForNext = 0;
             
-            document.getElementById('stat-next').textContent = nextLevel === '已达最高' ? nextLevel : nextLevel + '人';
+            if (level === '无等级') {
+                needForNext = 1 - totalStudents;
+            } else if (level === '白银') {
+                needForNext = 2 - totalStudents;
+            } else if (level === '黄金') {
+                needForNext = 3 - totalStudents;
+            }
+            
+            if (level !== '铂金' && needForNext > 0) {
+                nextLevelText = '还需' + needForNext + '人';
+            } else if (level === '铂金' || needForNext <= 0) {
+                nextLevelText = '已达最高';
+            }
+            
+            document.getElementById('stat-next').textContent = nextLevelText;
             
             document.getElementById('edit-name').value = currentUser.name;
             document.getElementById('edit-baking-time').value = trainerProfile.bakingTime || '';

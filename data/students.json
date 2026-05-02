@@ -20,5 +20,16 @@
       }
     ],
     "createdAt": "2026-05-02T15:45:21.384Z"
+  },
+  {
+    "id": "869d7fef-e59e-4deb-a6b1-ba887d7347ae",
+    "userId": "869d7fef-e59e-4deb-a6b1-ba887d7347ae",
+    "name": "c",
+    "phone": "c",
+    "trainerId": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+    "status": "training",
+    "paid": true,
+    "certificates": [],
+    "createdAt": "2026-05-02T15:49:17.050Z"
   }
 ]
