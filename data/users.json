@@ -1,0 +1,20 @@
+[
+  {
+    "id": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+    "username": "a",
+    "password": "aaaaaa",
+    "role": "trainer",
+    "name": "a",
+    "phone": "a",
+    "createdAt": "2026-05-02T15:44:42.134Z"
+  },
+  {
+    "id": "1aa82953-d3d5-4dd7-8239-1e213d57dba5",
+    "username": "b",
+    "password": "bbbbbb",
+    "role": "student",
+    "name": "b",
+    "phone": "b",
+    "createdAt": "2026-05-02T15:45:21.384Z"
+  }
+]

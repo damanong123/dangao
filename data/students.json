@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1aa82953-d3d5-4dd7-8239-1e213d57dba5",
+    "userId": "1aa82953-d3d5-4dd7-8239-1e213d57dba5",
+    "name": "b",
+    "phone": "b",
+    "trainerId": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+    "status": "graduated",
+    "paid": true,
+    "certificates": [
+      {
+        "id": "c6079a95-d8bd-4ae8-8c8d-467f42df325e",
+        "studentId": "1aa82953-d3d5-4dd7-8239-1e213d57dba5",
+        "trainerId": "aaa04cf0-2ba4-408a-876c-fdd52eab84fc",
+        "trainerName": "a",
+        "studentName": "b",
+        "certificateName": "蛋糕烘焙培训结业证书",
+        "issueDate": "2026-05-02",
+        "createdAt": "2026-05-02T15:45:50.114Z"
+      }
+    ],
+    "createdAt": "2026-05-02T15:45:21.384Z"
+  }
+]
